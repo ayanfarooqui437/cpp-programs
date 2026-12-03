@@ -1,0 +1,120 @@
+
+#include <iostream>
+using namespace std;
+
+class MaxHeap
+{
+    int *a;
+    int n;
+
+public:
+
+    MaxHeap()
+    {
+        n = 0;
+        a = new int[100];
+    }
+    
+    // INSERTION
+    void insert(int x)
+    {
+        if (n == 100)
+        {
+            cout << "Heap is Full";
+            return;
+        }
+
+        int i = n;
+        a[i] = x;
+        n++;
+
+        while (i > 0)
+        {
+            int p = (i - 1) / 2;
+
+            if (a[p] >= a[i])
+                break;
+
+            int temp = a[p];
+            a[p] = a[i];
+            a[i] = temp;
+
+            i = p;
+        }
+    }
+
+    // DELETION
+    void deleteMax()
+    {
+        if (n == 0)
+        {
+            cout << "Heap is Empty\n";
+            return;
+        }
+
+        cout << "Deleted Element: " << a[0] << endl;
+
+        a[0] = a[n - 1];
+        n--;
+
+        int i = 0;
+
+        while (true)
+        {
+            int l = 2 * i + 1;
+            int r = 2 * i + 2;
+            int s = i;
+
+            if (l < n && a[l] > a[s])
+                s = l;
+
+            if (r < n && a[r] > a[s])
+                s = r;
+
+            if (s == i)
+                break;
+
+            int temp = a[i];
+            a[i] = a[s];
+            a[s] = temp;
+
+            i = s;
+        }
+    }
+
+    // DISPLAY
+    void display()
+    {
+        cout << "Max Heap: ";
+
+        for (int i = 0; i < n; i++)
+            cout << a[i] << " ";
+
+        cout << endl;
+    }
+};
+
+int main()
+{
+    MaxHeap h;
+    int n, x;
+
+    cout << "How many elements? ";
+    cin >> n;
+
+    cout << "Enter elements: ";
+
+    for (int i = 0; i < n; i++)
+    {
+        cin >> x;
+        h.insert(x);
+    }
+
+    h.display();
+
+    h.deleteMax();
+
+    h.display();
+
+    return 0;
+}
