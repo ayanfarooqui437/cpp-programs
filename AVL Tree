@@ -1,0 +1,334 @@
+
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+struct Node
+{
+    int data;
+    Node *left, *right;
+    int height;
+};
+
+// Calculate Height
+int height(Node *root)
+{
+    if (root == NULL)
+        return 0;
+
+    return root->height;
+}
+
+// Calculate Balance Factor
+int balanceFactor(Node *root)
+{
+    if (root == NULL)
+        return 0;
+
+    return height(root->left) - height(root->right);
+}
+
+// Create New Node
+Node* createNode(int value)
+{
+    Node *newNode = new Node();
+
+    newNode->data = value;
+    newNode->left = NULL;
+    newNode->right = NULL;
+    newNode->height = 1;
+
+    return newNode;
+}
+
+// Right Rotation
+Node* rightRotate(Node *y)
+{
+    Node *x = y->left;
+    Node *T2 = x->right;
+
+    x->right = y;
+    y->left = T2;
+
+    y->height = 1 + max(height(y->left),
+                        height(y->right));
+
+    x->height = 1 + max(height(x->left),
+                        height(x->right));
+
+    return x;
+}
+
+// Left Rotation
+Node* leftRotate(Node *x)
+{
+    Node *y = x->right;
+    Node *T2 = y->left;
+
+    y->left = x;
+    x->right = T2;
+
+    x->height = 1 + max(height(x->left),
+                        height(x->right));
+
+    y->height = 1 + max(height(y->left),
+                        height(y->right));
+
+    return y;
+}
+
+// Insertion
+Node* insert(Node *root, int value)
+{
+    if (root == NULL)
+        return createNode(value);
+
+    if (value < root->data)
+        root->left = insert(root->left, value);
+
+    else if (value > root->data)
+        root->right = insert(root->right, value);
+
+    else
+        return root;
+
+    root->height = 1 + max(height(root->left),
+                           height(root->right));
+
+    int balance = balanceFactor(root);
+
+    // LL Case
+    if (balance > 1 && value < root->left->data)
+        return rightRotate(root);
+
+    // RR Case
+    if (balance < -1 && value > root->right->data)
+        return leftRotate(root);
+
+    // LR Case
+    if (balance > 1 && value > root->left->data)
+    {
+        root->left = leftRotate(root->left);
+        return rightRotate(root);
+    }
+
+    // RL Case
+    if (balance < -1 && value < root->right->data)
+    {
+        root->right = rightRotate(root->right);
+        return leftRotate(root);
+    }
+
+    return root;
+}
+
+// Find Smallest Node
+Node* minValueNode(Node *root)
+{
+    Node *current = root;
+
+    while (current->left != NULL)
+        current = current->left;
+
+    return current;
+}
+
+// Deletion
+Node* deleteNode(Node *root, int value)
+{
+    if (root == NULL)
+        return root;
+
+    // Find the node
+    if (value < root->data)
+        root->left = deleteNode(root->left, value);
+
+    else if (value > root->data)
+        root->right = deleteNode(root->right, value);
+
+    else
+    {
+        // Case 1 and Case 2
+        if (root->left == NULL || root->right == NULL)
+        {
+            Node *temp;
+
+            if (root->left != NULL)
+                temp = root->left;
+            else
+                temp = root->right;
+
+            // No child
+            if (temp == NULL)
+            {
+                temp = root;
+                root = NULL;
+            }
+
+            // One child
+            else
+            {
+                *root = *temp;
+            }
+
+            delete temp;
+        }
+
+        // Case 3: Two children
+        else
+        {
+            Node *temp = minValueNode(root->right);
+
+            root->data = temp->data;
+
+            root->right = deleteNode(root->right,
+                                     temp->data);
+        }
+    }
+
+    // If tree becomes empty
+    if (root == NULL)
+        return root;
+
+    // Update Height
+    root->height = 1 + max(height(root->left),
+                           height(root->right));
+
+    // Calculate Balance Factor
+    int balance = balanceFactor(root);
+
+    // LL Case
+    if (balance > 1 &&
+        balanceFactor(root->left) >= 0)
+        return rightRotate(root);
+
+    // LR Case
+    if (balance > 1 &&
+        balanceFactor(root->left) < 0)
+    {
+        root->left = leftRotate(root->left);
+        return rightRotate(root);
+    }
+
+    // RR Case
+    if (balance < -1 &&
+        balanceFactor(root->right) <= 0)
+        return leftRotate(root);
+
+    // RL Case
+    if (balance < -1 &&
+        balanceFactor(root->right) > 0)
+    {
+        root->right = rightRotate(root->right);
+        return leftRotate(root);
+    }
+
+    return root;
+}
+
+// Inorder Traversal
+void inorder(Node *root)
+{
+    if (root != NULL)
+    {
+        inorder(root->left);
+        cout << root->data << " ";
+        inorder(root->right);
+    }
+}
+
+// Preorder Traversal
+void preorder(Node *root)
+{
+    if (root != NULL)
+    {
+        cout << root->data << " ";
+        preorder(root->left);
+        preorder(root->right);
+    }
+}
+
+// Search
+void search(Node *root, int value)
+{
+    if (root == NULL)
+    {
+        cout << "Element not found";
+        return;
+    }
+
+    if (root->data == value)
+    {
+        cout << "Element found";
+        return;
+    }
+
+    if (value < root->data)
+        search(root->left, value);
+    else
+        search(root->right, value);
+}
+
+// Main Function
+int main()
+{
+    Node *root = NULL;
+    int choice, value;
+
+    do
+    {
+        cout << "\n\n1. Insert";
+        cout << "\n2. Delete";
+        cout << "\n3. Inorder";
+        cout << "\n4. Preorder";
+        cout << "\n5. Search";
+        cout << "\n6. Exit";
+
+        cout << "\nEnter your choice: ";
+        cin >> choice;
+
+        switch (choice)
+        {
+            case 1:
+                cout << "Enter value: ";
+                cin >> value;
+
+                root = insert(root, value);
+                break;
+
+            case 2:
+                cout << "Enter value to delete: ";
+                cin >> value;
+
+                root = deleteNode(root, value);
+                break;
+
+            case 3:
+                cout << "Inorder: ";
+                inorder(root);
+                break;
+
+            case 4:
+                cout << "Preorder: ";
+                preorder(root);
+                break;
+
+            case 5:
+                cout << "Enter value to search: ";
+                cin >> value;
+
+                search(root, value);
+                break;
+
+            case 6:
+                cout << "Exiting...";
+                break;
+
+            default:
+                cout << "Invalid choice";
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
